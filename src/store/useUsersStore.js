@@ -1,10 +1,12 @@
 
 import { create } from 'zustand';
 import { v4 as uuidv4 } from 'uuid';
+import { db } from '@/Services/FirebaseConfig';
+import { collection,addDoc,deleteDoc,doc,getDocs,updateDoc } from "firebase/firestore";
 
 
 
- const useUsersStore= create((set)=>({
+ const useUsersStore= create((set,get)=>({
     //initial state
    users:[
        { name: "John", email: "john@gmail.com", id: uuidv4() },
@@ -13,14 +15,32 @@ import { v4 as uuidv4 } from 'uuid';
    ],
 
 
+   //Fetching users from firestore
+   fetchUsers: async () => {
+    const snapshot = await getDocs(collection(db, "users"))
+    const usersData = snapshot.docs.map((docSnap)=>({
+      id:docSnap.id, ...docSnap.data()
+    }))
+
+    set({users:usersData})
+   },
+
+
 
 
 
 //adding new user
-   addNewUser:(newUser)=>
-    set((state)=>({
-        users:[...state.users,{...newUser,id:uuidv4()}]
-    })),
+   addNewUser:async (newUser)=> {
+    const  docRef = await addDoc(collection(db, "users"),newUser)
+    set({users:[...get().users, {id:docRef.id, ...newUser}]})
+   },
+   
+    
+
+    // addNewUser:(newUser)=>
+    // set((state)=>({
+    //     users:[...state.users,{...newUser,id:uuidv4()}]
+    // })),
 
 
 
